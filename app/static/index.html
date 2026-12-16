@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="webui-build" content="2026.08.09-ui-replica-1">
+  <meta name="theme-color" content="#0b1f3a">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/static/icons/app-icon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/app-icon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/app-icon-180.png">
+  <link rel="manifest" href="/static/icons/site.webmanifest">
+  <title>抠图工具_视频序列帧输出 v2.5 · by_catxuan</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="app-shell" data-testid="app-shell">
+    <header class="header">
+      <h1>抠图工具_视频序列帧输出</h1>
+      <p>选择范围 · 裁切缩放 · 当前帧预览 · 透明 PNG + GIF · by_catxuan</p>
+      <strong>特效抠图需要纯黑背景</strong>
+    </header>
+
+    <fieldset class="source-panel section-panel">
+      <legend>1&nbsp;&nbsp;视频 / 图片序列与范围</legend>
+      <div class="path-row">
+        <input id="sourcePath" data-testid="source-path" type="text" aria-label="视频或图片路径" autocomplete="off">
+        <button id="chooseVideo" type="button">选择视频</button>
+        <button id="chooseImages" type="button">选择图片/序列</button>
+        <button id="reloadSource" type="button">重新加载</button>
+      </div>
+      <div class="time-row">
+        <output id="timeText">00:00:00.000 / 00:00:00.000</output>
+        <input id="currentTime" aria-label="当前时间" type="range" min="0" max="1" step="0.001" value="0">
+        <button id="playRange" type="button">▶ 播放选定范围</button>
+        <button id="setStart" type="button">设为开始</button>
+        <button id="setEnd" type="button">设为结束</button>
+      </div>
+      <div class="range-row">
+        <label id="startLabel" for="startTime">开始 00:00:00.000</label>
+        <input id="startTime" type="range" min="0" max="1" step="0.001" value="0">
+        <label id="endLabel" for="endTime">结束 00:00:01.000</label>
+        <input id="endTime" type="range" min="0" max="1" step="0.001" value="1">
+      </div>
+    </fieldset>
+
+    <section class="body-grid">
+      <aside class="controls">
+        <fieldset class="section-panel">
+          <legend>2&nbsp;&nbsp;序列帧规格与裁切</legend>
+          <div class="fps-row">
+            <span>输出 FPS</span>
+            <label><input type="radio" name="fpsPreset" value="6">6</label>
+            <label><input type="radio" name="fpsPreset" value="12" checked>12</label>
+            <label><input type="radio" name="fpsPreset" value="24">24</label>
+            <label><input type="radio" name="fpsPreset" value="30">30</label>
+            <input id="fps" aria-label="输出 FPS 数值" class="number short" type="number" min="0.001" step="any" value="12">
+          </div>
+          <div class="crop-grid">
+            <label>裁切 X<input id="cropX" class="number" type="number" min="0" value="0"></label>
+            <label>Y<input id="cropY" class="number" type="number" min="0" value="0"></label>
+            <label>宽<input id="cropW" class="number" type="number" min="0" value="0"></label>
+            <label>高<input id="cropH" class="number" type="number" min="0" value="0"></label>
+            <button id="resetCrop" type="button">恢复全画面</button>
+          </div>
+          <div class="size-row">
+            <span>输出尺寸</span>
+            <input id="outW" aria-label="输出宽度" class="number" type="number" min="0" value="0">
+            <span>×</span>
+            <input id="outH" aria-label="输出高度" class="number" type="number" min="0" value="0">
+            <label class="check"><input id="keepRatio" type="checkbox" checked>保持比例</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="section-panel matte-panel">
+          <legend>3&nbsp;&nbsp;当前帧抠图选项</legend>
+          <label class="check block"><input id="mattingEnabled" type="checkbox" checked>启用抠图</label>
+          <div class="mode-row">
+            <label><input type="radio" name="mode" value="auto" checked>自动背景</label>
+            <label><input type="radio" name="mode" value="solid">指定颜色</label>
+            <label><input type="radio" name="mode" value="dark">暗色背景</label>
+          </div>
+          <div class="color-row">
+            <label id="colorButton" class="color-button">背景颜色<input id="backgroundColor" type="color" value="#000000"></label>
+            <label id="toleranceLabel" for="tolerance">容差</label>
+            <input id="tolerance" type="range" min="1" max="80" step="0.1" value="8">
+            <output id="toleranceValue">8%</output>
+          </div>
+          <div class="cleanup-row">
+            <label for="edgeCleanup">边缘清除</label>
+            <input id="edgeCleanup" type="range" min="0" max="95" step="1" value="25">
+            <output id="edgeCleanupValue">25%</output>
+          </div>
+          <div class="cleanup-row">
+            <label for="edgeTrimPixels">边缘内缩 0.1px（高对比保护）</label>
+            <input id="edgeTrimPixels" type="range" min="0" max="10" step="0.1" value="1.0">
+            <output id="edgeTrimPixelsValue">1.0px</output>
+          </div>
+          <label class="check block"><input id="recover" type="checkbox" checked>边缘去色并恢复前景颜色</label>
+          <label class="check block"><input id="preserve" type="checkbox" checked>仅去除与画布边缘连通的背景</label>
+          <label class="check block"><input id="lockFirst" type="checkbox" checked>批量使用第一帧参数，减少边缘闪烁</label>
+        </fieldset>
+
+        <fieldset class="section-panel output-panel">
+          <legend>4&nbsp;&nbsp;输出</legend>
+          <div class="gif-row">
+            <span>GIF 尺寸</span>
+            <input id="gifW" aria-label="GIF 宽度" class="number" type="number" min="0" value="0">
+            <span>×</span>
+            <input id="gifH" aria-label="GIF 高度" class="number" type="number" min="0" value="0">
+            <label class="check"><input id="gifTransparent" type="checkbox">透明背景</label>
+          </div>
+          <button id="startExport" data-testid="start-export" class="accent" type="button">开始转换并抠图</button>
+          <div class="action-row">
+            <button id="cancelExport" type="button" disabled>取消处理</button>
+            <button id="openOutput" type="button">打开最近输出文件夹</button>
+          </div>
+          <progress id="progress" max="100" value="0"></progress>
+          <p id="progressText">就绪</p>
+        </fieldset>
+      </aside>
+
+      <section class="preview-area">
+        <div class="preview-title">
+          <h2>当前帧预览</h2>
+          <div class="preview-tools" aria-label="预览显示工具">
+            <div class="grid-switch" role="group" aria-label="透明网格明暗">
+              <button id="lightGrid" class="tool-button" type="button" aria-pressed="false" title="切换为亮色透明网格">亮网格</button>
+              <button id="darkGrid" class="tool-button active" type="button" aria-pressed="true" title="切换为暗色透明网格">暗网格</button>
+            </div>
+            <div class="zoom-tools" role="group" aria-label="预览缩放">
+              <button id="zoomOut" class="tool-button icon-button" type="button" title="缩小预览" aria-label="缩小预览">−</button>
+              <output id="zoomValue" title="当前预览倍率">100%</output>
+              <button id="zoomIn" class="tool-button icon-button" type="button" title="放大预览" aria-label="放大预览">+</button>
+              <button id="zoomReset" class="tool-button" type="button" title="恢复原始预览倍率">还原</button>
+            </div>
+          </div>
+          <output id="statusText">拖入视频、单张图片或多张序列帧开始</output>
+        </div>
+        <div class="preview-grid">
+          <fieldset class="preview-box">
+            <legend>原始 / 裁切缩放后</legend>
+            <div id="originalStage" class="image-stage original-stage" data-testid="original-stage">
+              <div id="emptyHint" class="empty-hint">
+                <strong>支持单图片拖入(文件夹批量)<br>序列帧输入(文件夹自动排序)<br>视频</strong>
+                <b>特效需要纯黑背景</b>
+              </div>
+              <img id="originalImage" alt="原始画面预览" draggable="false">
+              <div id="cropOverlay" class="crop-overlay"><span></span></div>
+              <div id="dragOverlay" class="drag-overlay"></div>
+            </div>
+          </fieldset>
+          <fieldset class="preview-box">
+            <legend>抠图结果（棋盘格代表透明）</legend>
+            <div id="mattedStage" class="image-stage grid-dark">
+              <span id="matteHint" class="matte-hint">抠图预览</span>
+              <img id="mattedImage" alt="抠图结果预览" draggable="false">
+            </div>
+          </fieldset>
+        </div>
+      </section>
+    </section>
+  </main>
+  <dialog id="completeDialog" class="complete-dialog" aria-labelledby="completeTitle">
+    <h2 id="completeTitle">处理完成</h2>
+    <p>序列帧与预览文件已输出到：</p>
+    <output id="completePath"></output>
+    <div class="dialog-actions">
+      <button id="closeComplete" type="button">关闭</button>
+      <button id="openCompleteOutput" class="primary" type="button">打开输出文件夹</button>
+    </div>
+  </dialog>
+  <div id="toast" role="alert" aria-live="assertive"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

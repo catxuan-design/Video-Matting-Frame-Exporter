@@ -1,0 +1,19 @@
+{
+  "name": "抠图工具_视频序列帧输出",
+  "short_name": "视频序列帧抠图",
+  "icons": [
+    {
+      "src": "/static/icons/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/icons/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#0b1f3a",
+  "background_color": "#f0f0f0",
+  "display": "standalone"
+}

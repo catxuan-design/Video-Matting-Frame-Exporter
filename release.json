@@ -1,0 +1,14 @@
+{
+  "folder": "抠图工具_视频序列帧输出",
+  "id": "matting",
+  "exeName": "抠图工具_视频序列帧输出.exe",
+  "displayName": "抠图工具_视频序列帧输出",
+  "version": "2.5.1",
+  "icon": "assets/app-icon.ico",
+  "entry": "launcher.pyw",
+  "hidden": [
+    "matting",
+    "video_pipeline"
+  ],
+  "ui": "webui"
+}
